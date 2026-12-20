@@ -208,7 +208,7 @@ model VerificationCheck {
   checkedAt DateTime @default(now()) @map("checked_at") @db.Timestamptz(6)
   validUntil DateTime? @map("valid_until") @db.Timestamptz(6)
   failureCode String? @map("failure_code")
-  verificationCase VerificationCase @relation(fields: [verificationCaseId], references: [id], onDelete: Restrict)
+  verificationCase VerificationCase @relation(fields: [organisationId, verificationCaseId], references: [organisationId, id], onDelete: Restrict)
   @@index([organisationId, verificationCaseId])
   @@map("verification_checks")
 }
@@ -222,7 +222,7 @@ model VerificationDecision {
   reasonCode String? @map("reason_code")
   decidedAt DateTime @default(now()) @map("decided_at") @db.Timestamptz(6)
   validUntil DateTime? @map("valid_until") @db.Timestamptz(6)
-  verificationCase VerificationCase @relation(fields: [verificationCaseId], references: [id], onDelete: Restrict)
+  verificationCase VerificationCase @relation(fields: [organisationId, verificationCaseId], references: [organisationId, id], onDelete: Restrict)
   @@index([organisationId, verificationCaseId, decidedAt])
   @@map("verification_decisions")
 }
