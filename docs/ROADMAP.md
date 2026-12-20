@@ -1,6 +1,6 @@
 # ATLAS Delivery Roadmap
 
-**Status:** Planning baseline  
+**Status:** Planning baseline — Nigeria is the first controlled pilot market  
 **Rule:** A milestone closes only after its acceptance gates pass and evidence is recorded.
 
 ## Milestone 001 — Product and system blueprint
@@ -12,13 +12,21 @@
 - [ ] Record accepted changes as decisions.
 
 ## Milestone 002 — Domain model and database design
-- Define entities, ownership and relationships.
-- Define organisation membership and role model.
-- Define verification case and evidence lifecycle.
-- Define catalogue, inventory, customer and order lifecycles.
-- Define audit and retention requirements.
-- Review tenant-isolation strategy.
-- Produce schema proposal and migration plan.
+- [x] Define entities, ownership and relationships.
+- [x] Define organisation membership and role model.
+- [x] Define verification case and evidence lifecycle.
+- [x] Define catalogue, inventory, customer and order lifecycles.
+- [x] Define audit, retention and privacy design requirements.
+- [x] Document tenant-isolation strategy and RLS evaluation criteria.
+- [x] Produce conceptual schema proposal and migration sequence.
+- [x] Confirm Nigeria as the first pilot market, with country-configured international expansion.
+- [x] Confirm one initial business profile and one storefront per organisation; keep future extension possible.
+- [x] Confirm product variants, whole-unit inventory and guest plus registered checkout.
+- [x] Confirm NGN as pilot currency while retaining currency codes on monetary records.
+- [x] Confirm provider-agnostic authentication and manual-first business verification.
+- [x] Define evidence retention as policy-configured and require RLS design/tests before production.
+- [x] Approve the database domain design as the baseline for schema drafting.
+- [ ] Generate and validate Prisma schema and SQL migrations in the application workspace.
 
 ## Milestone 003 — Application foundation and authentication
 - Establish application workspace and tooling.

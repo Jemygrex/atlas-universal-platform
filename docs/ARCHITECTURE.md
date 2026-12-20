@@ -104,3 +104,10 @@ Compare cost, region availability, runtime compatibility, observability, backup 
 8. Initial support and dispute workflow.
 9. Hosting and background-job provider.
 10. AI provider, data-processing terms and evaluation plan.
+
+
+## 9. Initial launch geography
+
+The first controlled pilot is Nigeria. Country-specific onboarding and verification behaviour must be driven by versioned configuration, not scattered country conditionals. The initial configuration uses country code NG and the initial commerce currency is NGN.
+
+Nigeria-first does not mean Nigeria-only architecture. Country, currency, locale, business type, verification pathway, tax treatment and payment provider must remain explicit and extensible. External registry and payment integrations are enabled only after their official access requirements and operational reliability have been confirmed.
