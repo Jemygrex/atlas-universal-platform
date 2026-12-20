@@ -1,6 +1,6 @@
 # ATLAS Delivery Roadmap
 
-**Status:** Planning baseline  
+**Status:** Planning baseline — Nigeria is the first controlled pilot market  
 **Rule:** A milestone closes only after its acceptance gates pass and evidence is recorded.
 
 ## Milestone 001 — Product and system blueprint
@@ -19,8 +19,14 @@
 - [x] Define audit, retention and privacy design requirements.
 - [x] Document tenant-isolation strategy and RLS evaluation criteria.
 - [x] Produce conceptual schema proposal and migration sequence.
-- [ ] Confirm launch-country, business-profile and storefront cardinality decisions with the project owner.
-- [ ] Review and approve the database design before generating Prisma schema and migrations.
+- [x] Confirm Nigeria as the first pilot market, with country-configured international expansion.
+- [x] Confirm one initial business profile and one storefront per organisation; keep future extension possible.
+- [x] Confirm product variants, whole-unit inventory and guest plus registered checkout.
+- [x] Confirm NGN as pilot currency while retaining currency codes on monetary records.
+- [x] Confirm provider-agnostic authentication and manual-first business verification.
+- [x] Define evidence retention as policy-configured and require RLS design/tests before production.
+- [x] Approve the database domain design as the baseline for schema drafting.
+- [ ] Generate and validate Prisma schema and SQL migrations in the application workspace.
 
 ## Milestone 003 — Application foundation and authentication
 - Establish application workspace and tooling.
