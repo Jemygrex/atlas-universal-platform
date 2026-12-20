@@ -331,4 +331,37 @@ Each stage requires migrations, constraints, fixtures, automated tests and a rol
 9. Is PostgreSQL RLS required in the first production release?
 10. Which order and inventory workflows are essential for the first pilot?
 
-These decisions must be recorded before generating the production Prisma schema and migrations.
+The initial launch decisions are recorded in Section 11. The Prisma schema and migrations may now be drafted against this baseline, but must pass validation and tenant-isolation tests before production use.
+
+
+## 11. Confirmed first-release decisions
+
+The project owner has approved the following baseline decisions for the initial Nigeria pilot. These are scope decisions, not claims that every Nigerian regulatory or provider integration is already available.
+
+| Area | Initial decision |
+|---|---|
+| First launch market | Nigeria pilot first; design country configuration for later international rollout |
+| Business profile cardinality | One primary business profile per organisation in the first release |
+| Storefront cardinality | One published storefront per organisation in the first release; keep identifiers and relationships extensible for future multiple storefronts |
+| Product variants | Supported from the initial catalogue model |
+| Inventory quantity | Whole-unit quantities initially; fractional quantities deferred |
+| Checkout | Support guest checkout and registered customer checkout |
+| Initial currency | NGN for the Nigeria pilot; retain ISO currency code on every monetary record to support future currencies |
+| Tax | Store explicit tax amounts and tax snapshots; do not claim automated Nigerian tax calculation until rules and a qualified tax approach are reviewed |
+| Authentication | Use a provider-agnostic identity integration. Persist ATLAS user identity and provider subject mapping; do not store passwords in the business-domain schema |
+| Verification | Start with a reviewable manual workflow and evidence audit trail. Add CAC or other official/provider checks only after access, authority, reliability and terms are confirmed |
+| Evidence retention | Configurable policy by evidence type and jurisdiction; retention duration must be approved before production collection |
+| Row-level security | Require an RLS design and adversarial tests before production launch; application tenant checks remain mandatory |
+
+### Nigeria-first onboarding notes
+
+- Use NG as the first active country configuration and NGN as the initial commerce currency.
+- Model business type and registration pathway as versioned configuration. Do not hard-code a single registration number format or assume all Nigerian businesses have the same legal form.
+- Distinguish a user-provided registration number from a registry/provider-confirmed result.
+- A submitted document alone must never automatically grant a verified badge.
+- Record the source, timestamp, scope and validity of every external check or human decision.
+- Do not make the platform dependent on an assumed public CAC API. Provider access and official verification mechanisms must be confirmed during the onboarding implementation milestone.
+
+### What this approval does not authorise
+
+This design approval does not authorise live collection of identity documents, production payment processing, automated legal/tax decisions, or publication of verification claims. Those require implementation, security testing and jurisdiction-specific review.
