@@ -12,13 +12,15 @@
 - [ ] Record accepted changes as decisions.
 
 ## Milestone 002 — Domain model and database design
-- Define entities, ownership and relationships.
-- Define organisation membership and role model.
-- Define verification case and evidence lifecycle.
-- Define catalogue, inventory, customer and order lifecycles.
-- Define audit and retention requirements.
-- Review tenant-isolation strategy.
-- Produce schema proposal and migration plan.
+- [x] Define entities, ownership and relationships.
+- [x] Define organisation membership and role model.
+- [x] Define verification case and evidence lifecycle.
+- [x] Define catalogue, inventory, customer and order lifecycles.
+- [x] Define audit, retention and privacy design requirements.
+- [x] Document tenant-isolation strategy and RLS evaluation criteria.
+- [x] Produce conceptual schema proposal and migration sequence.
+- [ ] Confirm launch-country, business-profile and storefront cardinality decisions with the project owner.
+- [ ] Review and approve the database design before generating Prisma schema and migrations.
 
 ## Milestone 003 — Application foundation and authentication
 - Establish application workspace and tooling.
