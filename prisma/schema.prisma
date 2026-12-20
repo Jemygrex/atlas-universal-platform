@@ -85,6 +85,18 @@ enum OrderStatus {
   REFUNDED
   PARTIALLY_REFUNDED
 }
+enum InventoryLocationStatus {
+  ACTIVE
+  INACTIVE
+}
+enum StockMovementType {
+  RECEIPT
+  SALE
+  RESERVATION
+  RELEASE
+  ADJUSTMENT
+  RETURN
+}
 model User {
   id String @id @default(uuid()) @db.Uuid
   email String @unique
@@ -121,6 +133,13 @@ model Organisation {
   customers Customer[]
   orders Order[]
   verificationCases VerificationCase[]
+  inventoryLocations InventoryLocation[]
+  inventoryBalances InventoryBalance[]
+  stockMovements StockMovement[]
+  orderStatusEvents OrderStatusEvent[]
+  auditEvents AuditEvent[]
+  idempotencyRecords IdempotencyRecord[]
+  outboxEvents OutboxEvent[]
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   @@map("organisations")
@@ -323,6 +342,7 @@ model Order {
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
   customer Customer? @relation(fields: [organisationId, customerId], references: [organisationId, id], onDelete: Restrict)
   items OrderItem[]
+  statusEvents OrderStatusEvent[]
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   @@unique([organisationId, orderNumber])
@@ -355,4 +375,114 @@ model CountryConfiguration {
   effectiveFrom DateTime @default(now()) @map("effective_from") @db.Timestamptz(6)
   @@id([countryCode, version])
   @@map("country_configurations")
+}
+
+model InventoryLocation {
+  id String @id @default(uuid()) @db.Uuid
+  organisationId String @map("organisation_id") @db.Uuid
+  name String
+  locationCode String @map("location_code")
+  status InventoryLocationStatus @default(ACTIVE)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  balances InventoryBalance[]
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  @@unique([organisationId, id])
+  @@unique([organisationId, locationCode])
+  @@map("inventory_locations")
+}
+model InventoryBalance {
+  id String @id @default(uuid()) @db.Uuid
+  organisationId String @map("organisation_id") @db.Uuid
+  inventoryLocationId String @map("inventory_location_id") @db.Uuid
+  productVariantId String @map("product_variant_id") @db.Uuid
+  quantityOnHand Int @default(0) @map("quantity_on_hand")
+  quantityReserved Int @default(0) @map("quantity_reserved")
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  location InventoryLocation @relation(fields: [organisationId, inventoryLocationId], references: [organisationId, id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [organisationId, productVariantId], references: [organisationId, id], onDelete: Restrict)
+  movements StockMovement[]
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  @@unique([organisationId, id])
+  @@unique([organisationId, inventoryLocationId, productVariantId])
+  @@map("inventory_balances")
+}
+model StockMovement {
+  id String @id @default(uuid()) @db.Uuid
+  organisationId String @map("organisation_id") @db.Uuid
+  inventoryBalanceId String @map("inventory_balance_id") @db.Uuid
+  movementType StockMovementType @map("movement_type")
+  quantityDelta Int @map("quantity_delta")
+  referenceType String? @map("reference_type")
+  referenceId String? @map("reference_id")
+  reason String?
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  balance InventoryBalance @relation(fields: [organisationId, inventoryBalanceId], references: [organisationId, id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@index([organisationId, inventoryBalanceId, createdAt])
+  @@map("stock_movements")
+}
+model OrderStatusEvent {
+  id String @id @default(uuid()) @db.Uuid
+  organisationId String @map("organisation_id") @db.Uuid
+  orderId String @map("order_id") @db.Uuid
+  fromStatus OrderStatus? @map("from_status")
+  toStatus OrderStatus @map("to_status")
+  actorType String @map("actor_type")
+  actorId String? @map("actor_id")
+  noteCode String? @map("note_code")
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  order Order @relation(fields: [organisationId, orderId], references: [organisationId, id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@index([organisationId, orderId, createdAt])
+  @@map("order_status_events")
+}
+model AuditEvent {
+  id String @id @default(uuid()) @db.Uuid
+  organisationId String? @map("organisation_id") @db.Uuid
+  actorType String @map("actor_type")
+  actorId String? @map("actor_id")
+  action String
+  resourceType String @map("resource_type")
+  resourceId String? @map("resource_id")
+  requestId String? @map("request_id")
+  beforeRedacted Json? @map("before_redacted")
+  afterRedacted Json? @map("after_redacted")
+  organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@index([organisationId, createdAt])
+  @@map("audit_events")
+}
+model IdempotencyRecord {
+  id String @id @default(uuid()) @db.Uuid
+  organisationId String @map("organisation_id") @db.Uuid
+  key String
+  operation String
+  requestHash String @map("request_hash")
+  responseReference String? @map("response_reference")
+  status String @default("PROCESSING")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@unique([organisationId, key, operation])
+  @@index([organisationId, expiresAt])
+  @@map("idempotency_records")
+}
+model OutboxEvent {
+  id String @id @default(uuid()) @db.Uuid
+  organisationId String? @map("organisation_id") @db.Uuid
+  eventType String @map("event_type")
+  aggregateType String @map("aggregate_type")
+  aggregateId String @map("aggregate_id")
+  payloadVersion Int @default(1) @map("payload_version")
+  payload Json
+  attemptCount Int @default(0) @map("attempt_count")
+  lastErrorCode String? @map("last_error_code")
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(6)
+  organisation Organisation? @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@index([publishedAt, createdAt])
+  @@index([organisationId, createdAt])
+  @@map("outbox_events")
 }
