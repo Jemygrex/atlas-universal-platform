@@ -120,6 +120,7 @@ model Organisation {
   products Product[]
   customers Customer[]
   orders Order[]
+  verificationCases VerificationCase[]
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   @@map("organisations")
@@ -156,6 +157,7 @@ model BusinessProfile {
   verificationCases VerificationCase[]
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  @@unique([organisationId, id])
   @@map("business_profiles")
 }
 model VerificationCase {
@@ -168,12 +170,14 @@ model VerificationCase {
   submittedAt DateTime? @map("submitted_at") @db.Timestamptz(6)
   completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
   expiresAt DateTime? @map("expires_at") @db.Timestamptz(6)
-  businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id], onDelete: Restrict)
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  businessProfile BusinessProfile @relation(fields: [organisationId, businessProfileId], references: [organisationId, id], onDelete: Restrict)
   evidence VerificationEvidence[]
   checks VerificationCheck[]
   decisions VerificationDecision[]
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  @@unique([organisationId, id])
   @@index([organisationId, status, createdAt])
   @@map("verification_cases")
 }
@@ -189,7 +193,7 @@ model VerificationEvidence {
   checksumSha256 String @map("checksum_sha256")
   scanStatus String @default("PENDING") @map("scan_status")
   retentionUntil DateTime? @map("retention_until") @db.Timestamptz(6)
-  verificationCase VerificationCase @relation(fields: [verificationCaseId], references: [id], onDelete: Restrict)
+  verificationCase VerificationCase @relation(fields: [organisationId, verificationCaseId], references: [organisationId, id], onDelete: Restrict)
   uploadedAt DateTime @default(now()) @map("uploaded_at") @db.Timestamptz(6)
   @@index([organisationId, verificationCaseId])
   @@map("verification_evidence")
@@ -225,7 +229,7 @@ model VerificationDecision {
 model Storefront {
   id String @id @default(uuid()) @db.Uuid
   organisationId String @unique @map("organisation_id") @db.Uuid
-  slug String @unique
+  slug String
   status StorefrontStatus @default(DRAFT)
   title String
   shortDescription String? @map("short_description")
@@ -234,6 +238,7 @@ model Storefront {
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  @@unique([organisationId, slug])
   @@map("storefronts")
 }
 model CatalogCategory {
@@ -244,7 +249,7 @@ model CatalogCategory {
   slug String
   sortOrder Int @default(0) @map("sort_order")
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-  parent CatalogCategory? @relation("CategoryTree", fields: [parentId], references: [id])
+  parent CatalogCategory? @relation("CategoryTree", fields: [organisationId, parentId], references: [organisationId, id])
   children CatalogCategory[] @relation("CategoryTree")
   products Product[]
   @@unique([organisationId, slug])
@@ -262,9 +267,10 @@ model Product {
   status ProductStatus @default(DRAFT)
   hasVariants Boolean @default(false) @map("has_variants")
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
-  category CatalogCategory? @relation(fields: [categoryId], references: [id])
+  category CatalogCategory? @relation(fields: [organisationId, categoryId], references: [organisationId, id])
   variants ProductVariant[]
   @@unique([organisationId, slug])
+  @@unique([organisationId, id])
   @@index([organisationId, status])
   @@map("products")
 }
@@ -280,7 +286,7 @@ model ProductVariant {
   compareAtPriceMinor BigInt? @map("compare_at_price_minor")
   trackInventory Boolean @default(true) @map("track_inventory")
   isActive Boolean @default(true) @map("is_active")
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [organisationId, productId], references: [organisationId, id], onDelete: Cascade)
   @@unique([organisationId, sku])
   @@index([organisationId, productId])
   @@map("product_variants")
@@ -294,6 +300,7 @@ model Customer {
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
   orders Order[]
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  @@unique([organisationId, id])
   @@index([organisationId, createdAt])
   @@map("customers")
 }
@@ -314,11 +321,12 @@ model Order {
   billingAddressSnapshot Json? @map("billing_address_snapshot")
   placedAt DateTime? @map("placed_at") @db.Timestamptz(6)
   organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
-  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer Customer? @relation(fields: [organisationId, customerId], references: [organisationId, id], onDelete: Restrict)
   items OrderItem[]
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   @@unique([organisationId, orderNumber])
+  @@unique([organisationId, id])
   @@index([organisationId, status, placedAt])
   @@map("orders")
 }
@@ -335,7 +343,7 @@ model OrderItem {
   lineDiscountMinor BigInt @default(0) @map("line_discount_minor")
   lineTaxMinor BigInt @default(0) @map("line_tax_minor")
   lineTotalMinor BigInt @map("line_total_minor")
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [organisationId, orderId], references: [organisationId, id], onDelete: Cascade)
   @@index([organisationId, orderId])
   @@map("order_items")
 }
