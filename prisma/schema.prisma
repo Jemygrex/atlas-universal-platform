@@ -6,18 +6,85 @@ datasource db {
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
-enum UserStatus { PENDING ACTIVE SUSPENDED CLOSED }
-enum OrganisationStatus { ACTIVE SUSPENDED CLOSING CLOSED }
-enum MembershipRole { OWNER ADMIN MANAGER STAFF VIEWER }
-enum MembershipStatus { INVITED ACTIVE SUSPENDED REVOKED }
-enum ProfileStatus { DRAFT READY PUBLISHED ARCHIVED }
-enum VerificationStatus { DRAFT SUBMITTED IN_REVIEW VERIFIED REJECTED UNABLE_TO_VERIFY EXPIRED WITHDRAWN }
-enum VerificationOutcome { PASS FAIL INCONCLUSIVE UNAVAILABLE MANUAL_REVIEW }
-enum VerificationDecisionType { VERIFIED REJECTED UNABLE_TO_VERIFY }
-enum StorefrontStatus { DRAFT PUBLISHED PAUSED ARCHIVED }
-enum ProductType { PHYSICAL DIGITAL SERVICE }
-enum ProductStatus { DRAFT ACTIVE ARCHIVED }
-enum OrderStatus { DRAFT PENDING CONFIRMED PROCESSING FULFILLED CANCELLED REFUNDED PARTIALLY_REFUNDED }
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+enum OrganisationStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSING
+  CLOSED
+}
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MANAGER
+  STAFF
+  VIEWER
+}
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+enum ProfileStatus {
+  DRAFT
+  READY
+  PUBLISHED
+  ARCHIVED
+}
+enum VerificationStatus {
+  DRAFT
+  SUBMITTED
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+  UNABLE_TO_VERIFY
+  EXPIRED
+  WITHDRAWN
+}
+enum VerificationOutcome {
+  PASS
+  FAIL
+  INCONCLUSIVE
+  UNAVAILABLE
+  MANUAL_REVIEW
+}
+enum VerificationDecisionType {
+  VERIFIED
+  REJECTED
+  UNABLE_TO_VERIFY
+}
+enum StorefrontStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  ARCHIVED
+}
+enum ProductType {
+  PHYSICAL
+  DIGITAL
+  SERVICE
+}
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+enum OrderStatus {
+  DRAFT
+  PENDING
+  CONFIRMED
+  PROCESSING
+  FULFILLED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
 model User {
   id String @id @default(uuid()) @db.Uuid
   email String @unique
